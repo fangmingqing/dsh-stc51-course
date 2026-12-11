@@ -10,7 +10,7 @@
   },
   "transport": {
     "kind": "https-json",
-    "endpoint": "https://cdn.jsdelivr.net/npm/@mingqing_fang/dsh-stc51-course@1.0.1/catalog/v1/plugins",
+    "endpoint": "https://fangmingqing.github.io/dsh-stc51-course/catalog/v1/plugins",
     "method": "GET"
   },
   "query": {

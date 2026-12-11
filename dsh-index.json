@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "title": "STC51 单片机课程教练",
+  "description": "STC89C52RC 单片机课程教练：十级进阶、学情诊断、知识关卡、实训判分与学习档案。",
+  "metadata": {
+    "categories": {
+      "skill": { "title": { "zh": "技能包", "en": "Skills" } }
+    }
+  },
+  "plugins": [
+    {
+      "name": "@mingqing_fang/dsh-stc51-course",
+      "title": "STC51 单片机课程教练",
+      "description": {
+        "zh": "十级进阶的 STC89C52RC 课程教练：学情诊断、知识关卡、实训判分、学习档案与一页纸报告。",
+        "en": "A ten-level STC89C52RC course coach: diagnostics, knowledge gates, lab grading, progress record, and one-page reports."
+      },
+      "homepage": "https://github.com/fangmingqing/dsh-stc51-course",
+      "repository": {
+        "url": "https://github.com/fangmingqing/dsh-stc51-course"
+      },
+      "metadata": {
+        "category": "skill",
+        "keywords": ["单片机", "8051", "stc89c52", "education"],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "1.0.1",
+          "publishTimestamp": 1796994651,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.2" }
+        }
+      ]
+    }
+  ]
+}
