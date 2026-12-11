@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-11T14:02:58Z",
-  "revision": "20",
+  "generatedAt": "2026-12-11T14:17:10Z",
+  "revision": "22",
   "items": [
     {
       "id": "stc51-course",
@@ -9,7 +9,7 @@
       "displayName": "STC51 单片机课程教练",
       "summary": "十级进阶的 STC89C52RC 课程教练：学情诊断、知识关卡、实训判分、学习档案。",
       "description": "面向高职/应用型本科《单片机技术与应用》课程。十级实训（点灯、跑马灯、数码管、定时器、外部中断/PWM、按键、矩阵键盘、点阵、交通灯），每级先过知识关再做实训；机器判分 60 分 + 运行证据 30 + 追问 10；进度写入 course-progress.json，支持跨会话交接与一页纸报告导出。",
-      "latestVersion": "1.0.2",
+      "latestVersion": "1.0.3",
       "license": "MIT",
       "homepage": "https://github.com/fangmingqing/dsh-stc51-course#readme",
       "categories": [

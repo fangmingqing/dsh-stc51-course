@@ -1,6 +1,6 @@
 {
   "name": "@mingqing_fang/dsh-stc51-course",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "STC89C52RC 单片机课程教练：十级进阶、学情诊断、知识关卡、实训判分与学习档案。",
   "type": "module",
   "license": "MIT",
