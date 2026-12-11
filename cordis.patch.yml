@@ -1,0 +1,3 @@
+- insert:
+    - id: stc51-course-provider
+      name: '@mingqing_fang/dsh-stc51-course'

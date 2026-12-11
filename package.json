@@ -1,0 +1,43 @@
+{
+  "name": "@mingqing_fang/dsh-stc51-course",
+  "version": "1.0.1",
+  "description": "STC89C52RC 单片机课程教练：十级进阶、学情诊断、知识关卡、实训判分与学习档案。",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "dsh-plugin",
+    "dsh-bundle",
+    "stc89c52",
+    "8051",
+    "单片机",
+    "education"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "skills",
+    "locale",
+    "docs",
+    "catalog",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fangmingqing/dsh-stc51-course"
+  },
+  "homepage": "https://github.com/fangmingqing/dsh-stc51-course#readme"
+}

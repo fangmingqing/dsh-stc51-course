@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "STC51 MCU course coach",
+    "description": "A ten-level STC89C52RC course path with diagnostics, knowledge gates, lab grading, and a learning record.",
+    "detail": "docs/DETAIL.md"
+  }
+}

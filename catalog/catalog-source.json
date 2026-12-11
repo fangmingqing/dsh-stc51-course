@@ -1,0 +1,27 @@
+{
+  "manifestVersion": "1.0.0",
+  "providerId": "io.github.fangmingqing.stc51course",
+  "name": "STC51 单片机课程教练",
+  "description": "《STC89C52RC 单片机技术与应用》十级学习路径：学情诊断、知识关卡、实训判分与学习档案。",
+  "homepage": "https://github.com/fangmingqing/dsh-stc51-course#readme",
+  "attribution": {
+    "name": "fangmingqing",
+    "url": "https://github.com/fangmingqing/dsh-stc51-course#readme"
+  },
+  "transport": {
+    "kind": "https-json",
+    "endpoint": "https://cdn.jsdelivr.net/npm/@mingqing_fang/dsh-stc51-course@1.0.1/catalog/v1/plugins",
+    "method": "GET"
+  },
+  "query": {
+    "supported": [
+      "q",
+      "category",
+      "cursor",
+      "limit"
+    ],
+    "defaultLimit": 50,
+    "maxLimit": 50,
+    "sorts": []
+  }
+}

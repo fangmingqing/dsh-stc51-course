@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="STC51 course coach">
+  <rect width="128" height="128" rx="24" fill="#0f2a4a"/>
+  <g fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round">
+    <rect x="38" y="34" width="52" height="52" rx="8" fill="#123a63"/>
+    <path d="M48 34v-8M60 34v-8M72 34v-8M84 34v-8"/>
+    <path d="M48 94v8M60 94v8M72 94v8M84 94v8"/>
+    <path d="M38 48h-8M38 60h-8M38 72h-8M38 84h-8"/>
+    <path d="M90 48h8M90 60h8M90 72h8M90 84h8"/>
+  </g>
+  <text x="64" y="76" text-anchor="middle" font-family="Consolas, Menlo, monospace"
+        font-size="34" font-weight="700" fill="#e0f2fe">51</text>
+</svg>
