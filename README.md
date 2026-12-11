@@ -4,7 +4,7 @@
 学情诊断、知识关卡、实训判分、学习档案，学生说“继续学习”就能接着上次。
 
 - npm：`@mingqing_fang/dsh-stc51-course`
-- 市场来源：`https://cdn.jsdelivr.net/npm/@mingqing_fang/dsh-stc51-course@1.0.1/catalog-source.json`
+- 市场来源：`https://cdn.jsdelivr.net/npm/@mingqing_fang/dsh-stc51-course@1.0.1/catalog/catalog-source.json`
 
 ## 安装
 
