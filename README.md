@@ -3,7 +3,7 @@
 把《STC89C52RC 单片机技术与应用》的十级学习路径装进 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)：
 学情诊断、知识关卡、实训判分、学习档案，学生说“继续学习”就能接着上次。
 
-**开发者**：珠海城市职业技术学院　方明清
+开发者：珠海城市职业技术学院 方明清
 
 - npm：`@mingqing_fang/dsh-stc51-course`
 - 最新版本：`1.0.2`
