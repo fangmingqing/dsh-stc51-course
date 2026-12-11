@@ -4,11 +4,18 @@
 学情诊断、知识关卡、实训判分、学习档案，学生说“继续学习”就能接着上次。
 
 - npm：`@mingqing_fang/dsh-stc51-course`
-- 市场来源：`https://cdn.jsdelivr.net/npm/@mingqing_fang/dsh-stc51-course@1.0.1/catalog/catalog-source.json`
+- 最新版本：`1.0.2`
+- Discover 索引：`https://fangmingqing.github.io/dsh-stc51-course/dsh-index.json`
+- 社区市场来源：`https://fangmingqing.github.io/dsh-stc51-course/catalog/catalog-source.json`
 
 ## 安装
 
-在 DSH Desktop：**设置 → 插件 → 插件市场 → 来源**，添加上面的市场来源 URL，然后搜索“单片机 / STC51”安装。
+在 DSH Desktop 二选一：
+
+- **插件 → 发现 → 索引源**：添加 `https://fangmingqing.github.io/dsh-stc51-course/dsh-index.json`
+- **设置 → 插件 → 插件市场 → 来源**：添加 `https://fangmingqing.github.io/dsh-stc51-course/catalog/catalog-source.json`
+
+然后搜索“单片机 / STC51”安装。
 
 或直接装 npm 包：
 
@@ -37,7 +44,8 @@ stc51-course-bundle/
 ├─ skills/stc51-course/  # 技能本体（SKILL.md + references + scripts + assets）
 ├─ locale/{zh,en}.json   # 市场卡片文案
 ├─ docs/DETAIL.md        # 市场详情
-├─ catalog/              # 社区市场目录源（jsDelivr 托管）
+├─ catalog/              # 社区市场目录源（GitHub Pages 托管）
+├─ dsh-index.json        # DSH「发现」索引（format 1）
 └─ icon.svg
 ```
 
