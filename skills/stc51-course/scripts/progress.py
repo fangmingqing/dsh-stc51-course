@@ -17,11 +17,18 @@ import argparse
 import csv
 import json
 import os
+import re
 import shutil
 import sys
 from datetime import datetime
 
-PROGRESS = "course-progress.json"
+# ---- 命名空间隔离 ----------------------------------------------------
+# 多个学习路径技能包共用工作区时，各自使用独立档案文件名，避免互相覆盖。
+# 旧版 course-progress.json 首次访问时按 course 关键字判断归属并自动迁移。
+SKILL_ID = "stc51-course"
+COURSE_KEYWORDS = ("STC89C52RC", "STC89C52", "51单片机")
+PROGRESS = f"course-progress.{SKILL_ID}.json"
+LEGACY_PROGRESS = "course-progress.json"
 LEVEL_TITLES = {
     1: "点亮一个LED", 2: "跑马灯", 3: "一位数码管 0-F", 4: "四位数码管 0000-9999",
     5: "定时器 1s/3s", 6: "外部中断与PWM呼吸灯", 7: "独立按键控制LED",
@@ -38,6 +45,71 @@ def now() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M")
 
 
+def session_id() -> str:
+    """DSH 为每个会话注入的唯一 ID；命令行/建班脚本无此变量时返回空。"""
+    return (os.environ.get("DSH_SESSION_ID") or "").strip()
+
+
+def workdir_of(args) -> str:
+    """学生工作区：有会话 ID 时严格落在 sessions/<session-id>/<skill>/ 下。"""
+    base = os.path.abspath(args.dir)
+    sid = session_id()
+    if not sid:
+        return base
+    sid = re.sub(r"[^A-Za-z0-9_.-]", "_", sid)
+    return os.path.join(base, "sessions", sid, SKILL_ID)
+
+
+def _inherit_from(base: str, dest: str) -> bool:
+    """新会话首次运行时，从最近一次会话继承档案，保证跨会话进度连续。"""
+    if os.path.exists(os.path.join(dest, PROGRESS)):
+        return False
+    candidates = [os.path.join(base, PROGRESS), os.path.join(base, LEGACY_PROGRESS)]
+    sessions_root = os.path.join(base, "sessions")
+    if os.path.isdir(sessions_root):
+        for sid in sorted(os.listdir(sessions_root), reverse=True):
+            p = os.path.join(sessions_root, sid, SKILL_ID, PROGRESS)
+            if os.path.exists(p):
+                candidates.append(p)
+    for src in candidates:
+        if os.path.exists(src):
+            try:
+                d = json.load(open(src, encoding="utf-8-sig"))
+                if str(d.get("skill_id", "")) == SKILL_ID or any(k in str(d.get("course", "")) for k in COURSE_KEYWORDS):
+                    os.makedirs(dest, exist_ok=True)
+                    shutil.copyfile(src, os.path.join(dest, PROGRESS))
+                    print(f"ℹ️ 已从上次会话继承进度档案: {src}")
+                    return True
+            except (OSError, ValueError):
+                continue
+    return False
+
+
+def progress_path(workdir: str) -> str:
+    """返回本技能档案绝对路径；必要时把归属于本技能的旧档案迁移过来。"""
+    namespaced = os.path.join(workdir, PROGRESS)
+    legacy = os.path.join(workdir, LEGACY_PROGRESS)
+    if os.path.exists(namespaced):
+        return namespaced
+    if os.path.exists(legacy):
+        try:
+            data = json.load(open(legacy, encoding="utf-8-sig"))
+            course = str(data.get("course", ""))
+            skill_id = str(data.get("skill_id", ""))
+            if skill_id == SKILL_ID or any(k in course for k in COURSE_KEYWORDS):
+                os.replace(legacy, namespaced)
+                print(f"ℹ️ 已将旧档案迁移为 {PROGRESS}")
+                return namespaced
+        except (OSError, ValueError):
+            pass
+    return namespaced
+
+
+def _progress_filename_in(workdir: str) -> bool:
+    """该目录是否存在本技能档案（含可迁移的旧档案）。"""
+    return os.path.exists(progress_path(workdir))
+
+
 def new_level() -> dict:
     return {
         "state": "knowledge",
@@ -50,7 +122,7 @@ def new_level() -> dict:
 def load(path: str) -> dict:
     if not os.path.exists(path):
         raise SystemExit(f"没有档案: {path}（先运行 init）")
-    return json.load(open(path, encoding="utf-8"))
+    return json.load(open(path, encoding="utf-8-sig"))
 
 
 def save(path: str, data: dict) -> None:
@@ -62,12 +134,16 @@ def save(path: str, data: dict) -> None:
 
 
 def cmd_init(args) -> int:
-    path = os.path.join(args.dir, PROGRESS)
+    work = workdir_of(args)
+    os.makedirs(work, exist_ok=True)
+    _inherit_from(os.path.abspath(args.dir), work)
+    path = os.path.join(work, PROGRESS)
     if os.path.exists(path) and not args.force:
         print(f"档案已存在: {path}（--force 覆盖）")
         return 1
     data = {
         "schema": 1,
+        "skill_id": SKILL_ID,
         "course": "STC89C52RC 单片机技术与应用",
         "student": {"name": args.name, "class": args.class_, "student_id": args.sid},
         "board": {"model": args.board, "verified": False, "verified_by": "", "date": ""},
@@ -79,15 +155,15 @@ def cmd_init(args) -> int:
         "updated_at": now(),
         "course_complete": False,
     }
-    os.makedirs(args.dir, exist_ok=True)
+    os.makedirs(work, exist_ok=True)
     save(path, data)
 
     # 建工作区骨架 + 复制板卡头文件
     for sub in ("evidence", "reports"):
-        os.makedirs(os.path.join(args.dir, sub), exist_ok=True)
-    os.makedirs(os.path.join(args.dir, LAB_DIR[1]), exist_ok=True)
+        os.makedirs(os.path.join(work, sub), exist_ok=True)
+    os.makedirs(os.path.join(work, LAB_DIR[1]), exist_ok=True)
     board_src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "board.h")
-    board_dst = os.path.join(args.dir, "board.h")
+    board_dst = os.path.join(work, "board.h")
     if os.path.exists(board_src) and not os.path.exists(board_dst):
         shutil.copyfile(board_src, board_dst)
     print(f"档案已建立: {path}")
@@ -96,7 +172,7 @@ def cmd_init(args) -> int:
 
 
 def cmd_status(args) -> int:
-    data = load(os.path.join(args.dir, PROGRESS))
+    data = load(progress_path(workdir_of(args)))
     if args.json:
         print(json.dumps(data, ensure_ascii=False, indent=2))
         return 0
@@ -119,7 +195,7 @@ def cmd_status(args) -> int:
 
 
 def cmd_gate(args) -> int:
-    path = os.path.join(args.dir, PROGRESS)
+    path = progress_path(workdir_of(args))
     data = load(path)
     key = str(args.level)
     if key not in data["levels"]:
@@ -128,7 +204,7 @@ def cmd_gate(args) -> int:
     lv = data["levels"][key]
     gate = lv["knowledge"] if args.gate == "knowledge" else lv["lab"]
 
-    missing = [e for e in args.evidence if not os.path.exists(os.path.join(args.dir, e))]
+    missing = [e for e in args.evidence if not os.path.exists(os.path.join(workdir_of(args), e))]
     if missing:
         print("证据文件不存在，不能记入档案: " + ", ".join(missing))
         return 1
@@ -165,7 +241,7 @@ def cmd_gate(args) -> int:
 
 
 def cmd_unlock(args) -> int:
-    path = os.path.join(args.dir, PROGRESS)
+    path = progress_path(workdir_of(args))
     data = load(path)
     key = str(args.level)
     lv = data["levels"].get(key)
@@ -188,14 +264,14 @@ def cmd_unlock(args) -> int:
         data["levels"].setdefault(nxt, new_level())
         data["levels"][nxt]["state"] = "knowledge"
         data["current_level"] = args.level + 1
-        os.makedirs(os.path.join(args.dir, LAB_DIR[args.level + 1]), exist_ok=True)
+        os.makedirs(os.path.join(workdir_of(args), LAB_DIR[args.level + 1]), exist_ok=True)
         print(f"已解锁 L{args.level + 1} {LEVEL_TITLES[args.level + 1]}，目录 {LAB_DIR[args.level + 1]}/")
     save(path, data)
     return 0
 
 
 def cmd_diag(args) -> int:
-    path = os.path.join(args.dir, PROGRESS)
+    path = progress_path(workdir_of(args))
     data = load(path)
     data["diagnostic"].update({
         "score": args.score, "tags": [t for t in args.tags.split(",") if t],
@@ -210,7 +286,7 @@ def cmd_diag(args) -> int:
             lv["passed_at"] = now()
         data["levels"].setdefault(str(args.start_level), new_level())
         data["current_level"] = args.start_level
-        os.makedirs(os.path.join(args.dir, LAB_DIR[args.start_level]), exist_ok=True)
+        os.makedirs(os.path.join(workdir_of(args), LAB_DIR[args.start_level]), exist_ok=True)
     save(path, data)
     print(f"诊断已记录：{args.score}/12，起点 L{args.start_level}，标签 {args.tags}")
     return 0
@@ -235,7 +311,10 @@ def _next_action(data: dict) -> str:
 
 def cmd_resume(args) -> int:
     """输出一张紧凑的交接卡：新会话只看这个，不要回放聊天记录。"""
-    path = os.path.join(args.dir, PROGRESS)
+    work = workdir_of(args)
+    os.makedirs(work, exist_ok=True)
+    _inherit_from(os.path.abspath(args.dir), work)
+    path = progress_path(workdir_of(args))
     data = load(path)
     n = data["current_level"]
     lv = data["levels"].get(str(n), new_level())
@@ -264,7 +343,7 @@ def cmd_resume(args) -> int:
 
 def cmd_checkpoint(args) -> int:
     """会话结束/上下文将满时写交接：档案 + reports/上次会话.md。"""
-    path = os.path.join(args.dir, PROGRESS)
+    path = progress_path(workdir_of(args))
     data = load(path)
     entry = {
         "at": now(),
@@ -279,9 +358,9 @@ def cmd_checkpoint(args) -> int:
     data["minutes_spent"] = data.get("minutes_spent", 0) + args.minutes
     save(path, data)
 
-    out_dir = os.path.join(args.dir, "reports")
+    out_dir = os.path.join(workdir_of(args), "reports")
     os.makedirs(out_dir, exist_ok=True)
-    out = os.path.join(out_dir, "上次会话.md")
+    out = os.path.join(out_dir, f"上次会话.{SKILL_ID}.md")
     with open(out, "w", encoding="utf-8") as fh:
         fh.write(f"""# 上次会话交接
 
@@ -296,7 +375,7 @@ def cmd_checkpoint(args) -> int:
 {entry['next']}
 
 ## 新会话开场白
-> 继续学习（先读 course-progress.json 与 reports/上次会话.md）
+> 继续学习（先读 {PROGRESS} 与 reports/上次会话.{SKILL_ID}.md）
 """)
     print(f"交接已保存: {out}")
     print(f"下次建议: {entry['next']}")
@@ -307,9 +386,9 @@ def cmd_report(args) -> int:
     if args.all:
         rows = []
         for root, _dirs, files in os.walk(args.all):
-            if PROGRESS in files:
+            if _progress_filename_in(root):
                 try:
-                    rows.append(json.load(open(os.path.join(root, PROGRESS), encoding="utf-8")))
+                    rows.append(json.load(open(os.path.join(root, PROGRESS), encoding="utf-8-sig")))
                 except (OSError, ValueError):
                     continue
         if not rows:
@@ -339,8 +418,8 @@ def cmd_report(args) -> int:
         print(f"已生成 {out}（{len(rows)} 人）")
         return 0
 
-    data = load(os.path.join(args.dir, PROGRESS))
-    out_dir = os.path.join(args.dir, "reports")
+    data = load(progress_path(workdir_of(args)))
+    out_dir = os.path.join(workdir_of(args), "reports")
     os.makedirs(out_dir, exist_ok=True)
     out = os.path.join(out_dir, "课程学习报告.md")
     s = data["student"]
@@ -614,10 +693,10 @@ def cmd_export(args) -> int:
     if args.all:
         targets = []
         for root, _dirs, files in os.walk(args.all):
-            if PROGRESS in files:
+            if _progress_filename_in(root):
                 try:
                     targets.append((root, json.load(open(os.path.join(root, PROGRESS),
-                                                          encoding="utf-8"))))
+                                                          encoding="utf-8-sig"))))
                 except (OSError, ValueError):
                     continue
         if not targets:
@@ -636,12 +715,12 @@ def cmd_export(args) -> int:
         print(f"共 {len(targets)} 人，成功 {ok} 份 → {outdir}")
         return 0 if ok == len(targets) else 1
 
-    path = os.path.join(args.dir, PROGRESS)
+    path = progress_path(workdir_of(args))
     data = load(path)
     if args.comment:
         data["teacher_comment"] = args.comment
         save(path, data)
-    out = args.out or os.path.join(args.dir, "reports",
+    out = args.out or os.path.join(workdir_of(args), "reports",
                                    f"{(data['student']['name'] or '学生')}_学习报告")
     good, result = _export_one(data, out, args.format, args.comment)
     if good:

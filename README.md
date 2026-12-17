@@ -5,9 +5,18 @@
 
 - 开发者：珠海城市职业技术学院 方明清
 - npm：`@mingqing_fang/dsh-stc51-course`
-- 最新版本：`1.0.3`
+- 最新版本：`1.0.4`
 - Discover 索引：`https://fangmingqing.github.io/dsh-stc51-course/dsh-index.json`
 - 社区市场来源：`https://fangmingqing.github.io/dsh-stc51-course/catalog/catalog-source.json`
+
+## 多课程共存
+
+与 STM32 课程技能共用工作区时，两门课的进度文件、交接文件各自带技能 ID 命名空间：
+
+- `course-progress.stc51-course.json` / `course-progress.stm32-course.json`
+- `reports/上次会话.stc51-course.md` / `reports/上次会话.stm32-course.md`
+
+旧版无命名空间的 `course-progress.json` 会自动迁移，且只认领属于本课程的档案。
 
 ## 安装
 

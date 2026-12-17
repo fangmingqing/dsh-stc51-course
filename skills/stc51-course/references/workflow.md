@@ -4,7 +4,7 @@
 
 ```
 <workspace>/
-├─ course-progress.json      # 唯一状态源（教练写，学生只读）
+├─ course-progress.stc51-course.json      # 唯一状态源（教练写，学生只读）
 ├─ board.h                   # 从技能 assets 复制，按原理图改
 ├─ L01_blink/                # 每级一个目录
 │  ├─ main.c
@@ -23,7 +23,7 @@
 
 ---
 
-## 2. 状态文件 `course-progress.json`
+## 2. 状态文件 `course-progress.stc51-course.json`
 
 ```json
 {
@@ -123,5 +123,5 @@
 | 改课程内容 | 编辑 `references/curriculum.md`（题目、任务书、标准） |
 | 改判分规则 | 编辑 `references/assessment.md` + `scripts/grade.py` 的规则表 |
 | 换开发板 | 改 `assets/board.h`，更新 `references/board.md` 的假定表 |
-| 看全班情况 | 收集学生 `course-progress.json`，运行 `progress.py report --all <dir>` |
+| 看全班情况 | 收集学生 `course-progress.stc51-course.json`，运行 `progress.py report --all <dir>` |
 | 抽查 | 按 `evidence/` 里的视频与日志核对，重点看 `fail_types` 集中的学生 |
